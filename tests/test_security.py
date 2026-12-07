@@ -1,8 +1,8 @@
-"""Pruebas de seguridad de la API (E.2) y métricas (C.1).
+"""Pruebas de seguridad de la API (A.7) y métricas (A.6).
 
 Verifican: rechazo de campos desconocidos (extra=forbid), límite de tamaño
 de lote, autenticación por API key (sin credenciales / credenciales malas) y
-el endpoint /metrics.
+el endpoint /metrics, más la verificación de integridad SHA-256.
 """
 from __future__ import annotations
 
@@ -14,8 +14,7 @@ from src.modelos import construir_pipeline_random_forest
 from src.preprocess import separar_x_y
 from tests.conftest import generar_datos_sinteticos
 
-OK = {"state_code": "MH", "scope": "ipc", "crime_category": "murder",
-      "year": 2022, "lag1": 300, "lag2": 250}
+OK = {"store": 1, "item": 1, "lag1": 300, "lag2": 250}
 
 
 def _crear_app(tmp_path, api_key=None):
@@ -70,7 +69,7 @@ def test_auth_rechaza_sin_credenciales(tmp_path_factory):
 
 
 def test_integridad_sha256_rechaza_modelo_alterado(tmp_path_factory):
-    """E.3 - Si el SHA-256 esperado no coincide, el modelo NO se carga."""
+    """A.7 - Si el SHA-256 esperado no coincide, el modelo NO se carga."""
     import joblib as _joblib
 
     from app import model_loader

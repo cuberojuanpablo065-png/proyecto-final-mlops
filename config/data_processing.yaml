@@ -1,0 +1,29 @@
+# =====================================================================
+# B.13 - Registro de tratamiento de datos (qué se guarda, para qué y cuánto)
+# =====================================================================
+
+datos_que_guarda:
+  - nombre: predicciones
+    descripcion: "Entrada (tienda, ítem, rezagos), predicción y probabilidad por solicitud."
+    base_legal: "Interés legítimo: monitoreo de calidad y drift del modelo."
+    datos_personales: false
+    retencion_dias: 90
+    almacenamiento: "SQLite (data/predicciones.db) / volumen del contenedor"
+
+  - nombre: logs_llm
+    descripcion: "Tokens, costo y latencia por explicación generada (sin texto del usuario)."
+    base_legal: "Interés legítimo: control de costos y rendimiento."
+    datos_personales: false
+    retencion_dias: 30
+    almacenamiento: "stdout del servicio (JSON)"
+
+# Plazo máximo de retención: pasado este plazo, los registros se eliminan
+# automáticamente (CronJob de Kubernetes, ver k8s/cronjob-retencion.yaml).
+retencion_maxima_dias: 90
+
+# Datos que NO se recolectan (minimización):
+no_recolectado:
+  - "Nombres, correos, teléfonos o cédulas (no aplica al dominio de ventas agregadas)."
+  - "Cualquier identificador personal de clientes finales."
+
+responsable: "Juan Pablo Cubero Torres"

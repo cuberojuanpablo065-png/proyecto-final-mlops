@@ -1,0 +1,42 @@
+# =====================================================================
+# B.15 - Gobernanza de datos y modelo (regulación)
+# ---------------------------------------------------------------------
+# Clasificación de riesgo según el Reglamento de IA de la UE y los
+# controles asociados a la Ley 8968 de Costa Rica y al GDPR.
+# =====================================================================
+
+sistema: "Predicción de aumento de demanda (retail)"
+
+# --- Clasificación de riesgo (Reglamento de IA de la Unión Europea) ---
+# El sistema predice demanda de productos a partir de ventas agregadas por
+# (tienda, ítem). No decide sobre personas, no usa datos personales y no cae
+# en los usos prohibidos ni de alto riesgo del Anexo III.
+riesgo_ue: "riesgo_minimo"
+justificacion_riesgo: >
+  El modelo opera sobre series de ventas agregadas (tienda × ítem), sin datos
+  personales ni decisiones que afecten derechos de personas físicas. No es un
+  sistema de alto riesgo según el Anexo III del Reglamento de IA de la UE.
+
+# --- Controles Ley 8968 (Costa Rica) y GDPR -------------------------------
+controles:
+  anonimizacion:
+    descripcion: "Detección y enmascarado de datos personales antes de enviarlos al LLM."
+    implementado_en: "app/privacidad.py (Presidio/regex) + tests/test_privacidad.py"
+  minimizacion_datos:
+    descripcion: "Solo se procesan ventas agregadas; no se recolectan datos personales."
+    implementado_en: "src/ingest.py"
+  retencion:
+    descripcion: "Los registros de predicciones se conservan un plazo limitado y se purgan."
+    implementado_en: "config/data_processing.yaml + k8s/cronjob-retencion.yaml"
+  derecho_supresion:
+    descripcion: "Endpoint de supresión por identificador, restringido a rol administrador, con auditoría."
+    implementado_en: "app/main.py (/admin/suprimir)"
+  transparencia:
+    descripcion: "Model Card autogenerada y marca 'generado por IA' en las respuestas."
+    implementado_en: "app/main.py (/model-card), app/schemas.py (generado_por_ia)"
+  seguridad:
+    descripcion: "API key, límite de tasa, HTTPS, verificación de integridad del modelo (SHA-256)."
+    implementado_en: "app/main.py, app/model_loader.py"
+
+responsable: "Juan Pablo Cubero Torres"
+fecha_revision: "2026-12-06"

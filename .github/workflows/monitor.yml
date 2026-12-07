@@ -1,5 +1,5 @@
 # =====================================================================
-# Monitoreo programado (Parte C.2). Disparador: schedule.
+# Monitoreo programado (A.6). Disparador: schedule.
 #   1. Consulta /metrics del servicio en staging.
 #   2. Evalúa la latencia y la tasa de predicciones (señal de drift).
 #   3. Si hay drift o la latencia es alta, abre un ISSUE de GitHub (alerta).
@@ -40,8 +40,8 @@ jobs:
           alerta = []
           if lat > UMBRAL_LAT:
               alerta.append(f"Latencia alta: {lat} ms (> {UMBRAL_LAT})")
-          # Señal simple de drift de predicciones (tasa muy alejada de ~0.46)
-          if total >= 30 and abs(tasa_sube - 0.46) > 0.30:
+          # Señal simple de drift de predicciones (tasa muy alejada de ~0.51)
+          if total >= 30 and abs(tasa_sube - 0.51) > 0.30:
               alerta.append(f"Posible drift de predicciones: tasa 'sube'={tasa_sube:.2f}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"hay_alerta={'si' if alerta else 'no'}\n")
