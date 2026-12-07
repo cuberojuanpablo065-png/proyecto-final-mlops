@@ -1,0 +1,13 @@
+# B.1 - ConfigMap: configuración NO sensible del servicio.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: model-config
+  labels: {app: model-service}
+data:
+  MODEL_URL: "https://github.com/cuberojuanpablo065-png/proyecto-final-mlops/releases/download/modelo-v1.0.0/model.joblib"
+  MODEL_META_URL: "https://github.com/cuberojuanpablo065-png/proyecto-final-mlops/releases/download/modelo-v1.0.0/model_meta.json"
+  MODEL_PATH: "/tmp/model.joblib"
+  MODEL_META_PATH: "/tmp/model_meta.json"
+  DB_PATH: "/tmp/predicciones.db"
+  RATE_LIMIT: "120/minute"

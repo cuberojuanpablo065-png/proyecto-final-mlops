@@ -1,0 +1,13 @@
+# B.1/B.2 - Service: reparte el tráfico entre las réplicas (igual que Nginx en A.7).
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-service
+  labels: {app: model-service}
+spec:
+  type: ClusterIP
+  selector: {app: model-service}
+  ports:
+    - port: 80
+      targetPort: 8000
+      protocol: TCP

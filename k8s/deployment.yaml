@@ -1,0 +1,40 @@
+# B.1/B.2 - Deployment del model-service: imagen en versión fija (no latest),
+# 2 réplicas, sondas readiness/liveness sobre /health, requests y limits.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model-service
+  labels: {app: model-service}
+spec:
+  replicas: 2                      # B.2 - alta disponibilidad: 2 réplicas
+  selector:
+    matchLabels: {app: model-service}
+  template:
+    metadata:
+      labels: {app: model-service}
+    spec:
+      containers:
+        - name: model-service
+          # Imagen publicada por CD en GHCR, en versión fija (reemplazar <TAG>
+          # por el SHA corto del commit; p. ej. 1c20909).
+          image: ghcr.io/cuberojuanpablo065-png/proyecto-final-mlops/model-service:<TAG>
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef: {name: model-config}
+            - secretRef: {name: model-secret}
+          env:
+            - name: PORT
+              value: "8000"
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          resources:
+            requests: {cpu: "100m", memory: "256Mi"}
+            limits:   {cpu: "500m", memory: "512Mi"}
