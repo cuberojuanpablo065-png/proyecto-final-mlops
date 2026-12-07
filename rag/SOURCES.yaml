@@ -1,0 +1,16 @@
+# B.4 - Fuentes de los documentos del RAG (dominio: demanda / retail / CPFR)
+# Documentos redactados a partir de conocimiento general de la industria
+# (sin datos personales). Ampliar a 15-20 documentos según el enunciado.
+documentos:
+  - archivo: docs/01_cpfr.md
+    titulo: "CPFR: planificación y reabastecimiento colaborativo"
+    fuente: "Resumen de conceptos estándar de CPFR (VICS/GS1), redacción propia"
+    datos_personales: false
+  - archivo: docs/02_reabastecimiento.md
+    titulo: "Reabastecimiento y punto de reorden"
+    fuente: "Conceptos estándar de gestión de inventarios, redacción propia"
+    datos_personales: false
+  - archivo: docs/03_pronostico_demanda.md
+    titulo: "Pronóstico de demanda con series históricas"
+    fuente: "Conceptos estándar de forecasting de demanda, redacción propia"
+    datos_personales: false
