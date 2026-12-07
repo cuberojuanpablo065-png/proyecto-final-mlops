@@ -14,7 +14,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: retencion
-              image: ghcr.io/cuberojuanpablo065-png/proyecto-final-mlops/model-service:<TAG>
+              image: ghcr.io/cuberojuanpablo065-png/proyecto-final-mlops/model-service:19fa750
               command: ["python", "-m", "scripts.retencion", "--dias", "90"]
               envFrom:
                 - configMapRef: {name: model-config}
