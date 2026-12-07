@@ -1,0 +1,10 @@
+{
+  "zero_shot": {
+    "correctas": "11/11",
+    "abstencion_correcta": "2/2"
+  },
+  "few_shot": {
+    "correctas": "11/11",
+    "abstencion_correcta": "2/2"
+  }
+}

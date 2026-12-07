@@ -1,0 +1,12 @@
+# B.5 - Configuración de indexación del RAG
+chunking:
+  tamano_chars: 700        # tamaño aproximado de cada fragmento
+  solapamiento_chars: 120  # solapamiento entre fragmentos consecutivos
+
+recuperacion:
+  k: 3                      # fragmentos a recuperar por consulta
+  umbral_similitud: 0.60    # por debajo de esto, el asistente se abstiene
+
+modelos:
+  generacion: gemini-3.5-flash-lite
+  embeddings: gemini-embedding-001
