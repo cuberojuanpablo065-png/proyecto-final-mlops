@@ -1,0 +1,11 @@
+{"pregunta": "¿Qué significa CPFR?", "respuesta_esperada": "Planificación, pronóstico y reabastecimiento colaborativo", "doc_esperado": "01_cpfr.md", "en_documentos": true}
+{"pregunta": "¿Cuáles son las etapas típicas de CPFR?", "respuesta_esperada": "acuerdo, plan de negocio, pronóstico de ventas, pronóstico de pedidos y ejecución", "doc_esperado": "01_cpfr.md", "en_documentos": true}
+{"pregunta": "¿Cómo se calcula el punto de reorden?", "respuesta_esperada": "demanda durante el tiempo de entrega más inventario de seguridad", "doc_esperado": "02_reabastecimiento.md", "en_documentos": true}
+{"pregunta": "¿Para qué sirve el inventario de seguridad?", "respuesta_esperada": "amortiguar la variabilidad de la demanda y del tiempo de entrega", "doc_esperado": "02_reabastecimiento.md", "en_documentos": true}
+{"pregunta": "¿Qué mide la rotación de inventario?", "respuesta_esperada": "cuántas veces se vende y repone el inventario en un período", "doc_esperado": "02_reabastecimiento.md", "en_documentos": true}
+{"pregunta": "¿Qué son las variables de rezago en un pronóstico?", "respuesta_esperada": "las ventas de períodos anteriores y sus cambios", "doc_esperado": "03_pronostico_demanda.md", "en_documentos": true}
+{"pregunta": "¿Cómo se evita la fuga de datos en el pronóstico?", "respuesta_esperada": "usar solo variables históricas y respetar el orden temporal", "doc_esperado": "03_pronostico_demanda.md", "en_documentos": true}
+{"pregunta": "¿Qué factores aumentan el error del pronóstico?", "respuesta_esperada": "estacionalidad y promociones no modeladas", "doc_esperado": "03_pronostico_demanda.md", "en_documentos": true}
+{"pregunta": "¿Qué es el fill rate?", "respuesta_esperada": "nivel de servicio", "doc_esperado": "01_cpfr.md", "en_documentos": true}
+{"pregunta": "¿Cuál es el precio de las acciones de Walmart hoy?", "respuesta_esperada": "No está en los documentos", "doc_esperado": null, "en_documentos": false}
+{"pregunta": "¿Cuántos empleados tiene la tienda número 3?", "respuesta_esperada": "No está en los documentos", "doc_esperado": null, "en_documentos": false}

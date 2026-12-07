@@ -1,0 +1,20 @@
+# B.13 - CronJob de retención: elimina los registros más antiguos que el plazo
+# definido en config/data_processing.yaml (90 días). Corre a diario.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: retencion-datos
+  labels: {app: model-service}
+spec:
+  schedule: "0 3 * * *"          # a diario, 03:00
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: retencion
+              image: ghcr.io/cuberojuanpablo065-png/proyecto-final-mlops/model-service:<TAG>
+              command: ["python", "-m", "scripts.retencion", "--dias", "90"]
+              envFrom:
+                - configMapRef: {name: model-config}

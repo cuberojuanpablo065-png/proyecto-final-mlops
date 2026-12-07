@@ -5,21 +5,21 @@ Endpoints:
   GET  /model-info     -> versión y métricas del modelo
   GET  /model-card     -> Model Card autogenerada (B.12)
   GET  /metrics        -> métricas operativas (A.6)
-  POST /predict        -> predicción de un registro  (requiere API key si está configurada)
+  POST /predict        -> predicción de un registro  (API key si está configurada)
   POST /predict/batch  -> predicción de una lista (con límite de tamaño)
+  POST /feedback       -> el usuario califica la respuesta (B.9)
+  POST /admin/suprimir -> supresión de registros por identificador (B.13, rol admin)
   WS   /ws/predict     -> predicciones por WebSocket
-
-Seguridad (A.7): validación con Pydantic (extra=forbid), autenticación por
-API key y limitación de tasa por IP. El modelo se verifica por SHA-256 al
-cargar y se carga UNA sola vez al iniciar (lifespan).
 """
 from __future__ import annotations
 
+import os
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel, ConfigDict
 
 from . import storage
 from .features import construir_dataframe
@@ -36,10 +36,11 @@ from .schemas import (
 )
 from .settings import settings
 
+ADMIN_KEY = os.getenv("ADMIN_KEY")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Al iniciar: cargar el modelo (con verificación de integridad) y la BD.
     modelo_global.cargar()
     storage.inicializar()
     yield
@@ -53,7 +54,6 @@ app = FastAPI(
 )
 
 
-# --- A.6: middleware de métricas (solicitudes, errores, latencia) ----------
 @app.middleware("http")
 async def medir(request: Request, call_next):
     t0 = time.perf_counter()
@@ -67,7 +67,6 @@ async def medir(request: Request, call_next):
     return respuesta
 
 
-# --- A.7: limitación de tasa por IP (ventana deslizante en memoria) ---------
 _historial: dict[str, deque] = defaultdict(deque)
 
 
@@ -91,9 +90,7 @@ def limitar_tasa(request: Request) -> None:
     cola.append(ahora)
 
 
-# --- A.7: autenticación por API key ----------------------------------------
 def verificar_api_key(x_api_key: str | None = Header(default=None)) -> None:
-    """Si API_KEY está configurada, exige la cabecera X-API-Key correcta."""
     if settings.api_key:
         if not x_api_key:
             raise HTTPException(status_code=401, detail="Falta la cabecera X-API-Key")
@@ -101,12 +98,10 @@ def verificar_api_key(x_api_key: str | None = Header(default=None)) -> None:
             raise HTTPException(status_code=403, detail="API key inválida")
 
 
-# Dependencias combinadas para los endpoints protegidos.
 PROTEGIDO = [Depends(limitar_tasa), Depends(verificar_api_key)]
 
 
 def _predecir_df(df):
-    """Ejecuta el modelo sobre un DataFrame y arma las predicciones."""
     if not modelo_global.cargado:
         raise HTTPException(status_code=503, detail="El modelo no está disponible")
     pred = modelo_global.modelo.predict(df)
@@ -114,7 +109,7 @@ def _predecir_df(df):
     salidas = []
     for p, pr in zip(pred, proba):
         etiqueta = "sube" if int(p) == 1 else "no sube"
-        contadores.registrar_prediccion(etiqueta)   # A.6: distribución
+        contadores.registrar_prediccion(etiqueta)
         salidas.append(
             Prediccion(prediccion=int(p), etiqueta=etiqueta, probabilidad=round(float(pr), 4))
         )
@@ -165,7 +160,6 @@ def model_card():
 
 @app.get("/metrics", response_model=Metricas)
 def metrics():
-    """A.6 - Métricas operativas: solicitudes, errores, latencia y distribución."""
     return Metricas(**contadores.resumen())
 
 
@@ -188,6 +182,40 @@ def predict_batch(lote: LoteEntrada):
     for reg, sal in zip(lote.registros, salidas):
         storage.guardar_prediccion(reg.model_dump(), sal.prediccion, sal.probabilidad, version)
     return RespuestaLote(predicciones=salidas)
+
+
+# --- B.9: feedback del usuario ---------------------------------------------
+class FeedbackEntrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    util: bool
+    comentario: str | None = None
+
+
+@app.post("/feedback")
+def feedback(entrada: FeedbackEntrada):
+    """B.9 - El usuario califica si la respuesta fue útil."""
+    storage.guardar_feedback(entrada.util, entrada.comentario)
+    return {"ok": True, "tasa_respuestas_utiles": storage.tasa_respuestas_utiles()}
+
+
+# --- B.13: supresión por identificador, restringida a rol administrador -----
+class SupresionEntrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    store: int
+
+
+@app.post("/admin/suprimir")
+def admin_suprimir(entrada: SupresionEntrada, x_admin_key: str | None = Header(default=None)):
+    """B.13 - Elimina los registros de un identificador (store). Solo admin.
+
+    Deja constancia en la tabla de auditoría.
+    """
+    if not ADMIN_KEY:
+        raise HTTPException(status_code=503, detail="Supresión no configurada (falta ADMIN_KEY)")
+    if x_admin_key != ADMIN_KEY:
+        raise HTTPException(status_code=403, detail="Se requiere rol administrador")
+    eliminados = storage.suprimir_por_store(entrada.store)
+    return {"ok": True, "store": entrada.store, "registros_eliminados": eliminados}
 
 
 @app.websocket("/ws/predict")
