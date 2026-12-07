@@ -1,0 +1,16 @@
+{
+  "drift_detectado": true,
+  "variables": {
+    "lag1": {
+      "psi": 3.7505,
+      "drift": true
+    }
+  },
+  "avisos": [],
+  "tasa_prediccion": {
+    "referencia": 0.511,
+    "actual": 0.45,
+    "cambio": 0.061,
+    "drift": false
+  }
+}

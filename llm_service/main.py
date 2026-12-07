@@ -67,8 +67,9 @@ def _costo(ti: int, to: int) -> float:
 
 def _obtener_prediccion(entrada: ExplicacionEntrada) -> dict:
     try:
+        headers = {"X-API-Key": settings.model_api_key} if settings.model_api_key else {}
         r = httpx.post(f"{settings.model_service_url}/predict",
-                       json=entrada.model_dump(), timeout=15)
+                       json=entrada.model_dump(), headers=headers, timeout=15)
         r.raise_for_status()
         return r.json()
     except Exception as exc:
