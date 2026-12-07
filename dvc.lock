@@ -1,0 +1,208 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: python -m src.ingest
+    deps:
+    - path: data/external/train.csv
+      hash: md5
+      md5: 9566c3963451137c2d7733f39fedb397
+      size: 17333449
+    - path: src/config.py
+      hash: md5
+      md5: e36cc244f2ec2f9471f43541705bf9df
+      size: 1508
+    - path: src/ingest.py
+      hash: md5
+      md5: 43d8a4a82f63d0d0a965df52bfe07356
+      size: 4444
+    params:
+      params.yaml:
+        datos:
+          fuente_externa: data/external/train.csv
+          archivo_crudo: data/raw/demand_panel.csv
+          frecuencia: W
+          anio_corte_v1:
+        semilla: 42
+    outs:
+    - path: data/raw/demand_panel.csv
+      hash: md5
+      md5: 8d6e995ce7d0fce34397ec72c7854374
+      size: 9340466
+  preparar:
+    cmd: python -m src.data
+    deps:
+    - path: data/raw/demand_panel.csv
+      hash: md5
+      md5: 8d6e995ce7d0fce34397ec72c7854374
+      size: 9340466
+    - path: src/config.py
+      hash: md5
+      md5: e36cc244f2ec2f9471f43541705bf9df
+      size: 1508
+    - path: src/data.py
+      hash: md5
+      md5: 8b30cc90d637f38f0df691bd5ba52f97
+      size: 3413
+    - path: src/preprocess.py
+      hash: md5
+      md5: 28c0f2be538d10860b87c63e4d78a679
+      size: 2923
+    - path: src/validate.py
+      hash: md5
+      md5: c3e57a3163c63de8785ab7103591ee68
+      size: 2470
+    params:
+      params.yaml:
+        semilla: 42
+        split:
+          tipo: temporal
+          anio_corte_test: 2016
+          test_size: 0.2
+          estratificar: true
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: b282b177b22b99a34790eb9409405d58
+      size: 1844973
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 11a71f3686008c320b7d0d3cab3b1ffa
+      size: 7338206
+  entrenar:
+    cmd: python -m src.train
+    deps:
+    - path: config/business.yaml
+      hash: md5
+      md5: 13d1db24bdcc54776fb36fbf4fd1f283
+      size: 3142
+    - path: data/processed/test.csv
+      hash: md5
+      md5: b282b177b22b99a34790eb9409405d58
+      size: 1844973
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 11a71f3686008c320b7d0d3cab3b1ffa
+      size: 7338206
+    - path: src/config.py
+      hash: md5
+      md5: e36cc244f2ec2f9471f43541705bf9df
+      size: 1508
+    - path: src/metricas.py
+      hash: md5
+      md5: 809795629978f60b1acd222b9723bb1e
+      size: 1483
+    - path: src/modelos.py
+      hash: md5
+      md5: 45cfc0e5b8d98b1791ae624f77766802
+      size: 3013
+    - path: src/preprocess.py
+      hash: md5
+      md5: 28c0f2be538d10860b87c63e4d78a679
+      size: 2923
+    - path: src/train.py
+      hash: md5
+      md5: ec3fe077c0327e423ea0b7c682839542
+      size: 10445
+    params:
+      params.yaml:
+        cv:
+          n_folds: 3
+        modelos:
+          regresion_logistica:
+            C: 1.0
+            max_iter: 1000
+            class_weight: balanced
+          random_forest:
+            n_estimators: 200
+            class_weight: balanced
+            n_jobs: 1
+        optimizacion:
+          modelo_a_optimizar: random_forest
+          metodo: randomized_search
+          n_iter: 6
+          espacio_busqueda:
+            clf__n_estimators:
+            - 100
+            - 150
+            - 200
+            clf__max_depth:
+            - 
+            - 10
+            - 16
+            - 24
+            clf__min_samples_split:
+            - 2
+            - 5
+            - 10
+            clf__min_samples_leaf:
+            - 1
+            - 2
+            - 4
+            clf__max_features:
+            - sqrt
+            - log2
+            clf__class_weight:
+            - balanced
+            - balanced_subsample
+        semilla: 42
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 4166f6ebadde9d3c5aeb8a17fb965946
+      size: 13239067
+    - path: models/model_meta.json
+      hash: md5
+      md5: dcca05a42d3aa7d81bc15c9c31302022
+      size: 584
+    - path: reports/comparacion.csv
+      hash: md5
+      md5: 3e6e36e9fb8652e0e43dd7656452bf73
+      size: 420
+  evaluar:
+    cmd: python -m src.evaluate
+    deps:
+    - path: config/business.yaml
+      hash: md5
+      md5: 13d1db24bdcc54776fb36fbf4fd1f283
+      size: 3142
+    - path: data/processed/test.csv
+      hash: md5
+      md5: b282b177b22b99a34790eb9409405d58
+      size: 1844973
+    - path: models/model.joblib
+      hash: md5
+      md5: 4166f6ebadde9d3c5aeb8a17fb965946
+      size: 13239067
+    - path: src/config.py
+      hash: md5
+      md5: e36cc244f2ec2f9471f43541705bf9df
+      size: 1508
+    - path: src/evaluate.py
+      hash: md5
+      md5: be8654a2a04da6a9783b13ed2751dfd1
+      size: 4289
+    - path: src/metricas.py
+      hash: md5
+      md5: 809795629978f60b1acd222b9723bb1e
+      size: 1483
+    - path: src/preprocess.py
+      hash: md5
+      md5: 28c0f2be538d10860b87c63e4d78a679
+      size: 2923
+    outs:
+    - path: reports/figures/curva_pr.png
+      hash: md5
+      md5: a33dae241f8af3b470c57bdaa3fa3bec
+      size: 33150
+    - path: reports/figures/curva_roc.png
+      hash: md5
+      md5: 77521128825ed25d4a7070b9bfc11235
+      size: 36954
+    - path: reports/figures/matriz_confusion.png
+      hash: md5
+      md5: d8f812d91ebb3d07da967f5e6a6292f2
+      size: 19290
+    - path: reports/metrics.json
+      hash: md5
+      md5: a02b691326a5da19b660cd6031aca518
+      size: 490

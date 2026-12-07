@@ -1,0 +1,57 @@
+# =====================================================================
+# params.yaml - Parámetros del pipeline y espacios de búsqueda
+# ---------------------------------------------------------------------
+# DVC rastrea este archivo: cambiarlo invalida las etapas que dependen
+# de él y "dvc repro" vuelve a ejecutarlas. Mantener aquí TODO lo que
+# controla el comportamiento del pipeline facilita la reproducibilidad.
+# =====================================================================
+
+semilla: 42                         # semilla global para reproducibilidad
+
+datos:
+  # Fuente: Store Item Demand Forecasting Challenge (Kaggle). El usuario
+  # coloca train.csv (date,store,item,sales) en data/external/ (ver README).
+  # La ingesta agrega a nivel (tienda, ítem, período) y construye el panel
+  # modelable (rezagos + objetivo) en archivo_crudo.
+  fuente_externa: "data/external/train.csv"
+  archivo_crudo: "data/raw/demand_panel.csv"
+  frecuencia: "W"                   # agregación temporal: W = semanal, M = mensual
+  # Para el versionamiento de datos y el drift: la versión 1 usa años
+  # <= anio_corte_v1; null = todos los años disponibles (2013-2017).
+  anio_corte_v1: null
+
+split:
+  # La división es POR TIEMPO (los datos tienen orden temporal): se entrena
+  # con años <= anio_corte_test y se prueba con años > anio_corte_test
+  # (períodos más recientes, no vistos). Así se evalúa como se usaría.
+  tipo: temporal                    # temporal | aleatorio
+  anio_corte_test: 2016             # train: años <= 2016 ; test: 2017
+  test_size: 0.2                    # solo se usa si tipo = aleatorio
+  estratificar: true                # solo se usa si tipo = aleatorio
+
+cv:
+  n_folds: 3                        # validación cruzada para selección (NO toca el test)
+
+# --- Espacio de búsqueda de hiperparámetros (A.5) ---------------------
+optimizacion:
+  modelo_a_optimizar: random_forest
+  metodo: randomized_search        # randomized_search | grid_search
+  n_iter: 6                        # combinaciones a probar
+  espacio_busqueda:
+    clf__n_estimators: [100, 150, 200]
+    clf__max_depth: [null, 10, 16, 24]
+    clf__min_samples_split: [2, 5, 10]
+    clf__min_samples_leaf: [1, 2, 4]
+    clf__max_features: ["sqrt", "log2"]
+    clf__class_weight: ["balanced", "balanced_subsample"]
+
+# --- Modelos base a comparar (A.4) ------------------------------------
+modelos:
+  regresion_logistica:
+    C: 1.0
+    max_iter: 1000
+    class_weight: balanced
+  random_forest:
+    n_estimators: 200
+    class_weight: balanced
+    n_jobs: 1                       # n_jobs=1 => resultados deterministas (reproducibilidad)

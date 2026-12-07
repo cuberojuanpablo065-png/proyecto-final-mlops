@@ -1,0 +1,26 @@
+{
+  "metrica_principal": "f1",
+  "valor_metrica_principal": 0.612754716981132,
+  "metricas": {
+    "accuracy": 0.6053076923076923,
+    "precision": 0.6118311981914092,
+    "recall": 0.6136810279667423,
+    "f1": 0.612754716981132,
+    "roc_auc": 0.6440505341612848,
+    "pr_auc": 0.6324449640885257
+  },
+  "umbral_optimo_por_costo": {
+    "umbral": 0.27,
+    "costo_esperado": 12754.0
+  },
+  "matriz_confusion": [
+    [
+      7619,
+      5151
+    ],
+    [
+      5111,
+      8119
+    ]
+  ]
+}

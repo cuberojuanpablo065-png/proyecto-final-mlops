@@ -1,0 +1,65 @@
+# =====================================================================
+# A.1 - El problema de negocio en un archivo de configuración
+# ---------------------------------------------------------------------
+# Centraliza la definición del problema. El código lo lee (src/config.py)
+# en lugar de tener valores "hardcodeados".
+# =====================================================================
+
+problema: prediccion_aumento_demanda
+
+# Descripción del negocio:
+# A partir del historial de ventas de un retailer (10 tiendas × 50 ítems),
+# se quiere anticipar, para cada par (tienda, ítem), si las unidades
+# vendidas la PRÓXIMA semana AUMENTARÁN respecto a la semana anterior.
+# Esto permite a planificación de demanda y reabastecimiento (CPFR)
+# priorizar qué productos y tiendas reforzar.
+descripcion: >
+  Predecir si las unidades vendidas de un par (tienda, ítem) aumentarán
+  en el próximo período respecto al período anterior (clasificación binaria).
+  Usa solo información histórica de ventas (rezagos), nunca el valor del
+  período a predecir, para evitar fuga de datos.
+
+# Usuario del modelo (A.1).
+usuario_modelo: >
+  Planificadores de demanda y analistas de reabastecimiento (CPFR) que
+  deciden qué productos y tiendas reforzar ante un alza esperada.
+
+# --- Métricas ---------------------------------------------------------
+# Las clases están razonablemente balanceadas (~46% "sube"). Como el
+# interés del negocio es ACERTAR las alzas (clase positiva), se usa F1 de
+# la clase positiva como métrica principal, no accuracy.
+metrica_tecnica: f1
+umbral_minimo_metrica: 0.60        # mínimo aceptable para el negocio (se usa en una prueba, A.1)
+metricas_secundarias:
+  - recall                          # no perder alzas reales
+  - precision                       # no sobre-alertar
+  - roc_auc
+  - pr_auc
+
+# --- Línea base -------------------------------------------------------
+# Regla de negocio simple (además del DummyClassifier): "persistencia":
+# si la semana pasada subió (lag1 > lag2), predecir que esta también sube.
+# Captura la inercia/momentum típico de las series de demanda.
+linea_base: regla_persistencia
+
+# --- Tipo de predicción ----------------------------------------------
+tipo_prediccion: batch_semanal      # se evalúa por lotes, semanalmente
+
+# --- Columna objetivo -------------------------------------------------
+columna_objetivo: target
+clase_positiva: 1
+
+# --- Costo de los errores (valor agregado) ----------------------------
+# FN: no anticipamos un alza real -> no reforzamos abasto -> posible quiebre (costo alto).
+# FP: alertamos un alza que no ocurre -> inventario extra -> costo menor.
+costos:
+  falso_negativo: 5.0
+  falso_positivo: 1.0
+
+# --- Límites de uso (se exponen en la Model Card, B.12) ---------------
+limites_uso: >
+  El modelo estima solo la DIRECCIÓN del cambio de demanda (sube / no sube),
+  no la magnitud. No considera quiebres de stock, precio ni promociones, y
+  no sustituye el juicio del planificador. Entrenado con datos públicos de
+  ventas 2013-2017 (Kaggle, Store Item Demand Forecasting); no representa a
+  una cadena real específica.
