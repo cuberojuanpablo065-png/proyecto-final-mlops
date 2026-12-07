@@ -3,6 +3,7 @@
 Endpoints:
   GET  /health         -> estado del servicio y del modelo
   GET  /model-info     -> versión y métricas del modelo
+  GET  /model-card     -> Model Card autogenerada (B.12)
   GET  /metrics        -> métricas operativas (A.6)
   POST /predict        -> predicción de un registro  (requiere API key si está configurada)
   POST /predict/batch  -> predicción de una lista (con límite de tamaño)
@@ -136,6 +137,30 @@ def model_info():
         metrica_principal=meta.get("metrica_principal"),
         metricas=meta.get("metricas_test") or meta.get("metricas"),
     )
+
+
+@app.get("/model-card")
+def model_card():
+    """B.12 - Model Card autogenerada a partir del meta y de business.yaml."""
+    from datetime import datetime, timezone
+
+    from src.config import cargar_business
+
+    business = cargar_business()
+    meta = modelo_global.meta if modelo_global.cargado else {}
+    return {
+        "nombre": "Predicción de aumento de demanda (retail)",
+        "version_modelo": meta.get("mejor_modelo", "desconocido"),
+        "version_datos": meta.get("version_datos"),
+        "fecha_generacion": datetime.now(timezone.utc).isoformat(),
+        "datos_usados": "Store Item Demand Forecasting Challenge (Kaggle), 2013-2017",
+        "metrica_tecnica": business.get("metrica_tecnica"),
+        "umbral_minimo": business.get("umbral_minimo_metrica"),
+        "metricas": meta.get("metricas_test") or meta.get("metricas"),
+        "usuario_previsto": business.get("usuario_modelo"),
+        "limites_uso": business.get("limites_uso"),
+        "generado_por_ia": True,
+    }
 
 
 @app.get("/metrics", response_model=Metricas)

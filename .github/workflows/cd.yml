@@ -1,5 +1,5 @@
 # =====================================================================
-# Entrega continua (Parte B).
+# Entrega continua (A.5).
 #  - Al fusionar en main: publica imágenes con la etiqueta del commit y
 #    despliega en STAGING, verificando /health y /predict.
 #  - Despliegue en PRODUCTION: manual (workflow_dispatch) con aprobación
@@ -23,8 +23,6 @@ permissions:
   contents: read
   packages: write
 
-# Imágenes bajo el nombre del repo: el token automático (GITHUB_TOKEN) tiene
-# permiso de escritura sin configurar nada extra.
 env:
   REGISTRO: ghcr.io/${{ github.repository }}
 
@@ -71,7 +69,7 @@ jobs:
           curl -fsS "${{ vars.STAGING_URL }}/health"
           curl -fsS -X POST "${{ vars.STAGING_URL }}/predict" \
             -H "Content-Type: application/json" \
-            -d '{"state_code":"MH","scope":"ipc","crime_category":"murder","year":2022,"lag1":300,"lag2":250}'
+            -d '{"store":1,"item":1,"lag1":300,"lag2":250,"lag3":240}'
 
   # ---------- Desplegar en PRODUCTION (requiere aprobación) ----------
   desplegar-production:

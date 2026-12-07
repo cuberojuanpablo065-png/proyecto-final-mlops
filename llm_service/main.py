@@ -3,7 +3,7 @@
 Flujo (ver diagrama de arquitectura en el README):
   cliente -> llm-service -> model-service (/predict) -> LLM (OpenAI) -> streaming
 
-Requisitos cubiertos (Parte D):
+Requisitos cubiertos (A.3):
   - Respuesta en streaming (el texto se envía a medida que se genera).
   - Conteo de tokens de entrada y salida.
   - Cálculo del costo con precios de un archivo de configuración.
@@ -28,7 +28,7 @@ from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_ex
 
 from .settings import settings
 
-# --- C.1: métricas operativas del servicio LLM (tokens y costo acumulados) ---
+# --- A.6: métricas operativas del servicio LLM (tokens y costo acumulados) ---
 _lock = threading.Lock()
 _metricas = {"solicitudes": 0, "errores": 0, "latencia_total_ms": 0.0,
              "tokens_entrada": 0, "tokens_salida": 0, "costo_total_usd": 0.0}
@@ -47,15 +47,13 @@ def _cargar_precios() -> dict:
 
 
 PRECIOS = _cargar_precios()
-app = FastAPI(title="Servicio LLM - explicación de predicciones", version="0.2.0")
+app = FastAPI(title="Servicio LLM - explicación de predicciones de demanda", version="1.0.0")
 
 
 class ExplicacionEntrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")   # E.2: rechaza campos desconocidos
-    state_code: str = Field(..., examples=["MH"])
-    scope: str = Field(..., examples=["ipc"])
-    crime_category: str = Field(..., examples=["murder"])
-    year: int = Field(..., examples=[2022])
+    model_config = ConfigDict(extra="forbid")   # A.7: rechaza campos desconocidos
+    store: int = Field(..., ge=1, examples=[1])
+    item: int = Field(..., ge=1, examples=[1])
     lag1: float = Field(..., gt=0)
     lag2: float | None = None
     lag3: float | None = None
@@ -82,15 +80,16 @@ def _obtener_prediccion(entrada: ExplicacionEntrada) -> dict:
 
 def _prompt(entrada: ExplicacionEntrada, pred: dict) -> list[dict]:
     sistema = (
-        "Eres un analista que explica, en español claro y breve (2-3 frases), "
-        "predicciones de un modelo sobre si los casos de un tipo de crimen en "
-        "un estado de la India aumentarán el próximo año. No inventes cifras."
+        "Eres un analista de planificación de demanda que explica, en español "
+        "claro y breve (2-3 frases), predicciones de un modelo sobre si las "
+        "ventas de un producto en una tienda aumentarán el próximo período. "
+        "No inventes cifras."
     )
     usuario = (
-        f"Estado: {entrada.state_code}, categoría: {entrada.crime_category}, "
-        f"ámbito: {entrada.scope}, año: {entrada.year}, casos t-1: {entrada.lag1}, "
-        f"casos t-2: {entrada.lag2}. El modelo predice '{pred['etiqueta']}' "
-        f"con probabilidad {pred['probabilidad']}. Explica esta predicción."
+        f"Tienda: {entrada.store}, ítem: {entrada.item}, ventas del período "
+        f"anterior (t-1): {entrada.lag1}, t-2: {entrada.lag2}. El modelo predice "
+        f"'{pred['etiqueta']}' con probabilidad {pred['probabilidad']}. "
+        "Explica esta predicción para un planificador de reabastecimiento."
     )
     return [{"role": "system", "content": sistema},
             {"role": "user", "content": usuario}]
@@ -123,11 +122,7 @@ def _llamar_api(mensajes: list[dict]):
     reraise=True,
 )
 def _crear_stream(mensajes: list[dict]):
-    """Crea el flujo del LLM con reintentos ante 429/errores de red.
-
-    El reintento envuelve la LLAMADA a la API (donde se lanza el 429), no la
-    iteración de los fragmentos, que es como tenacity funciona correctamente.
-    """
+    """Crea el flujo del LLM con reintentos ante 429/errores de red."""
     try:
         from openai import APIConnectionError, APIStatusError, RateLimitError
     except Exception:  # pragma: no cover - permite importar sin el SDK en pruebas
@@ -153,10 +148,10 @@ def _generar(entrada: ExplicacionEntrada, pred: dict):
     if settings.llm_mock or not settings.openai_api_key:
         # Modo simulado: respuesta fija por fragmentos (sin llamar a la API).
         demo = (
-            f"El modelo predice que los casos de {entrada.crime_category} en "
-            f"{entrada.state_code} {'aumentarán' if pred['prediccion']==1 else 'no aumentarán'} "
+            f"El modelo predice que las ventas del ítem {entrada.item} en la "
+            f"tienda {entrada.store} {'aumentarán' if pred['prediccion']==1 else 'no aumentarán'} "
             f"(probabilidad {pred['probabilidad']}). "
-            "Esto se basa en la tendencia de los años previos."
+            "Se basa en la tendencia de los períodos previos. [IA]"
         )
         for palabra in demo.split():
             texto_total.append(palabra + " ")
@@ -187,7 +182,6 @@ def _generar(entrada: ExplicacionEntrada, pred: dict):
     }
     logger.info(json.dumps(log, ensure_ascii=False))
 
-    # C.1: acumular métricas del servicio.
     with _lock:
         _metricas["solicitudes"] += 1
         _metricas["latencia_total_ms"] += latencia * 1000
@@ -203,7 +197,7 @@ def health():
 
 @app.get("/metrics")
 def metrics():
-    """C.1 - Métricas del servicio LLM: solicitudes, latencia, tokens y costo."""
+    """A.6 - Métricas del servicio LLM: solicitudes, latencia, tokens y costo."""
     with _lock:
         n = _metricas["solicitudes"]
         prom = (_metricas["latencia_total_ms"] / n) if n else 0.0
