@@ -1,23 +1,23 @@
-config,pregunta,en_docs,doc_correcto,se_abstuvo,latencia_ms
-k=1,¿Qué significa CPFR?,True,True,True,0.36
-k=1,¿Cuáles son las etapas típicas de CPFR?,True,True,False,0.26
-k=1,¿Cómo se calcula el punto de reorden?,True,True,False,0.26
-k=1,¿Para qué sirve el inventario de seguridad?,True,True,False,0.23
-k=1,¿Qué mide la rotación de inventario?,True,True,False,0.72
-k=1,¿Qué son las variables de rezago en un pronóstico?,True,True,False,0.37
-k=1,¿Cómo se evita la fuga de datos en el pronóstico?,True,True,False,0.19
-k=1,¿Qué factores aumentan el error del pronóstico?,True,True,False,0.18
-k=1,¿Qué es el fill rate?,True,True,False,0.18
-k=1,¿Cuál es el precio de las acciones de Walmart hoy?,False,,True,0.22
-k=1,¿Cuántos empleados tiene la tienda número 3?,False,,True,0.28
-k=3,¿Qué significa CPFR?,True,True,True,0.23
-k=3,¿Cuáles son las etapas típicas de CPFR?,True,True,False,0.2
-k=3,¿Cómo se calcula el punto de reorden?,True,True,False,0.17
-k=3,¿Para qué sirve el inventario de seguridad?,True,True,False,0.23
-k=3,¿Qué mide la rotación de inventario?,True,True,False,0.21
-k=3,¿Qué son las variables de rezago en un pronóstico?,True,True,False,0.19
-k=3,¿Cómo se evita la fuga de datos en el pronóstico?,True,True,False,0.17
-k=3,¿Qué factores aumentan el error del pronóstico?,True,True,False,0.17
-k=3,¿Qué es el fill rate?,True,True,False,0.19
-k=3,¿Cuál es el precio de las acciones de Walmart hoy?,False,,True,0.16
-k=3,¿Cuántos empleados tiene la tienda número 3?,False,,True,0.18
+config,pregunta,en_docs,correcta,abstencion,fuentes,latencia_ms,tokens
+zero_shot,¿Qué significa CPFR?,True,True,False,01_cpfr.md|02_reabastecimiento.md,1818.6,665
+zero_shot,¿Cuáles son las etapas típicas de CPFR?,True,True,False,01_cpfr.md|03_pronostico_demanda.md,2247.5,560
+zero_shot,¿Cómo se calcula el punto de reorden?,True,True,False,01_cpfr.md|02_reabastecimiento.md,2029.5,627
+zero_shot,¿Para qué sirve el inventario de seguridad?,True,True,False,01_cpfr.md|02_reabastecimiento.md,1610.4,513
+zero_shot,¿Qué mide la rotación de inventario?,True,True,False,01_cpfr.md|02_reabastecimiento.md,2159.0,529
+zero_shot,¿Qué son las variables de rezago en un pronós,True,True,False,01_cpfr.md|03_pronostico_demanda.md,1947.0,577
+zero_shot,¿Cómo se evita la fuga de datos en el pronóst,True,True,False,01_cpfr.md|03_pronostico_demanda.md,2316.0,668
+zero_shot,¿Qué factores aumentan el error del pronóstic,True,True,False,01_cpfr.md|03_pronostico_demanda.md,2166.5,555
+zero_shot,¿Qué es el fill rate?,True,True,False,01_cpfr.md|02_reabastecimiento.md,1831.1,492
+zero_shot,¿Cuál es el precio de las acciones de Walmart,False,True,True,,707.3,0
+zero_shot,¿Cuántos empleados tiene la tienda número 3?,False,True,True,,827.1,0
+few_shot,¿Qué significa CPFR?,True,True,False,01_cpfr.md|02_reabastecimiento.md,2024.5,716
+few_shot,¿Cuáles son las etapas típicas de CPFR?,True,True,False,01_cpfr.md|03_pronostico_demanda.md,1937.2,640
+few_shot,¿Cómo se calcula el punto de reorden?,True,True,False,01_cpfr.md|02_reabastecimiento.md,1942.9,705
+few_shot,¿Para qué sirve el inventario de seguridad?,True,True,False,01_cpfr.md|02_reabastecimiento.md,2333.1,589
+few_shot,¿Qué mide la rotación de inventario?,True,True,False,01_cpfr.md|02_reabastecimiento.md,1590.3,594
+few_shot,¿Qué son las variables de rezago en un pronós,True,True,False,01_cpfr.md|03_pronostico_demanda.md,1886.2,655
+few_shot,¿Cómo se evita la fuga de datos en el pronóst,True,True,False,01_cpfr.md|03_pronostico_demanda.md,1526.1,746
+few_shot,¿Qué factores aumentan el error del pronóstic,True,True,False,01_cpfr.md|03_pronostico_demanda.md,1626.1,631
+few_shot,¿Qué es el fill rate?,True,True,False,01_cpfr.md|02_reabastecimiento.md,1729.6,573
+few_shot,¿Cuál es el precio de las acciones de Walmart,False,True,True,,715.9,0
+few_shot,¿Cuántos empleados tiene la tienda número 3?,False,True,True,,804.5,0

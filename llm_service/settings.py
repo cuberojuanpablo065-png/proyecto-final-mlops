@@ -7,13 +7,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class LLMSettings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # --- Proveedor LLM (OpenAI) ---
-    openai_api_key: str | None = None
-    llm_model: str = "gpt-4o-mini"
-    max_tokens: int = 300                 # límite de longitud de la respuesta
+    # --- Proveedor LLM: Gemini (API nativa de Google Generative Language) ---
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.5-flash-lite"
+    max_tokens: int = 300
     temperature: float = 0.3
 
-    # Modo simulado: no llama a la API real (para pruebas sin llave).
+    # Modo simulado: no llama a la API real (para pruebas/CI sin llave).
     llm_mock: bool = False
 
     # --- URL del servicio del modelo (para obtener la predicción) ---
