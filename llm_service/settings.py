@@ -18,6 +18,7 @@ class LLMSettings(BaseSettings):
 
     # --- URL del servicio del modelo (para obtener la predicción) ---
     model_service_url: str = "http://localhost:8000"
+    model_api_key: str | None = None
 
     # --- Archivo de precios ---
     precios_path: str = "config/precios_llm.yaml"
