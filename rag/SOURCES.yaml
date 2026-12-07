@@ -1,16 +1,72 @@
 # B.4 - Fuentes de los documentos del RAG (dominio: demanda / retail / CPFR)
-# Documentos redactados a partir de conocimiento general de la industria
-# (sin datos personales). Ampliar a 15-20 documentos según el enunciado.
+# 17 documentos redactados a partir de conocimiento estandar de la industria
+# (sin datos personales), para el asistente RAG del dominio del proyecto.
 documentos:
   - archivo: docs/01_cpfr.md
     titulo: "CPFR: planificación y reabastecimiento colaborativo"
-    fuente: "Resumen de conceptos estándar de CPFR (VICS/GS1), redacción propia"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
     datos_personales: false
   - archivo: docs/02_reabastecimiento.md
     titulo: "Reabastecimiento y punto de reorden"
-    fuente: "Conceptos estándar de gestión de inventarios, redacción propia"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
     datos_personales: false
   - archivo: docs/03_pronostico_demanda.md
     titulo: "Pronóstico de demanda con series históricas"
-    fuente: "Conceptos estándar de forecasting de demanda, redacción propia"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/04_estacionalidad.md
+    titulo: "Estacionalidad de la demanda"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/05_promociones.md
+    titulo: "Efecto de las promociones"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/06_inventario_seguridad.md
+    titulo: "Inventario de seguridad"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/07_exactitud_pronostico.md
+    titulo: "Exactitud del pronóstico (MAPE/WMAPE/sesgo)"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/08_lead_time.md
+    titulo: "Tiempo de entrega (lead time)"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/09_quiebres_stock.md
+    titulo: "Quiebres de stock (out-of-stock)"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/10_analisis_abc.md
+    titulo: "Análisis ABC de inventario"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/11_efecto_latigo.md
+    titulo: "Efecto látigo (bullwhip)"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/12_eoq.md
+    titulo: "Cantidad económica de pedido (EOQ)"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/13_nivel_servicio.md
+    titulo: "Nivel de servicio"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/14_sell_through.md
+    titulo: "Sell-through y rotación"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/15_demand_sensing.md
+    titulo: "Demand sensing"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/16_politicas_reabastecimiento.md
+    titulo: "Políticas de reabastecimiento"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
+    datos_personales: false
+  - archivo: docs/17_kpis_cpfr.md
+    titulo: "KPIs de CPFR y abastecimiento"
+    fuente: "Conocimiento estandar de la industria (retail/CPFR), redaccion propia"
     datos_personales: false

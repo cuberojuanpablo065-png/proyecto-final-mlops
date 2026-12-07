@@ -1,8 +1,9 @@
 # =====================================================================
 # Monitoreo programado (A.6). Disparador: schedule.
 #   1. Consulta /metrics del servicio en staging.
-#   2. Evalúa la latencia y la tasa de predicciones (señal de drift).
-#   3. Si hay drift o la latencia es alta, abre un ISSUE de GitHub (alerta).
+#   2. Evalúa latencia y tasa de predicciones (señal de drift).
+#   3. Consulta el costo del LLM y evalúa la alerta de costo diario (B.9).
+#   4. Si hay anomalía, abre un ISSUE de GitHub (alerta).
 # =====================================================================
 name: Monitoreo
 
@@ -13,7 +14,7 @@ on:
 
 permissions:
   contents: read
-  issues: write               # para crear la alerta como issue
+  issues: write
 
 jobs:
   monitorear:
@@ -21,28 +22,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Consultar /metrics y evaluar
+      - name: Consultar métricas y evaluar (drift + costo LLM)
         id: chequeo
+        env:
+          URL: ${{ vars.STAGING_URL }}
+          LLM_URL: ${{ vars.LLM_URL }}
+          UMBRAL_COSTO_DIA: "1.0"      # USD; alerta si el costo acumulado del LLM lo supera
         run: |
-          set -e
-          URL="${{ vars.STAGING_URL }}"
+          set +e
           curl -fsS "$URL/metrics" -o metrics.json || echo '{}' > metrics.json
-          cat metrics.json
+          curl -fsS "$LLM_URL/metrics" -o llm_metrics.json || echo '{}' > llm_metrics.json
+          cat metrics.json; echo; cat llm_metrics.json
           python - <<'PY'
           import json, os
           m = json.load(open("metrics.json"))
+          llm = json.load(open("llm_metrics.json"))
           lat = m.get("latencia_promedio_ms", 0) or 0
           dist = m.get("distribucion_predicciones", {}) or {}
           total = sum(dist.values()) or 1
           tasa_sube = dist.get("sube", 0) / total
-          # Umbrales (coinciden con config/drift.yaml)
+          costo = llm.get("costo_total_usd", 0) or 0
+          umbral_costo = float(os.environ.get("UMBRAL_COSTO_DIA", "1.0"))
           UMBRAL_LAT = 2000
           alerta = []
           if lat > UMBRAL_LAT:
               alerta.append(f"Latencia alta: {lat} ms (> {UMBRAL_LAT})")
-          # Señal simple de drift de predicciones (tasa muy alejada de ~0.51)
           if total >= 30 and abs(tasa_sube - 0.51) > 0.30:
               alerta.append(f"Posible drift de predicciones: tasa 'sube'={tasa_sube:.2f}")
+          if costo > umbral_costo:
+              alerta.append(f"Costo diario del LLM alto: ${costo:.4f} (> ${umbral_costo})")
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"hay_alerta={'si' if alerta else 'no'}\n")
               f.write("detalle<<EOF\n" + ("\n".join(alerta) or "Sin anomalías") + "\nEOF\n")
@@ -58,7 +66,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               title: `[Monitoreo] Anomalía detectada ${new Date().toISOString().slice(0,10)}`,
-              body: `El monitoreo programado detectó una anomalía:\n\n\`\`\`\n${{ steps.chequeo.outputs.detalle }}\n\`\`\`\n\nRevisar el servicio y considerar un reentrenamiento (workflow "Reentrenamiento").`,
+              body: `El monitoreo programado detectó una anomalía:\n\n\`\`\`\n${{ steps.chequeo.outputs.detalle }}\n\`\`\`\n\nRevisar el servicio y considerar un reentrenamiento.`,
               labels: ["monitoreo", "alerta"]
             })
 
@@ -67,4 +75,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: metrics-snapshot
-          path: metrics.json
+          path: |
+            metrics.json
+            llm_metrics.json
